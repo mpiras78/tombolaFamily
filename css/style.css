@@ -1,0 +1,263 @@
+:root {
+  --color-primary: #2f855a;
+  --color-primary-dark: #22543d;
+  --color-accent: #d69e2e;
+  --color-danger: #c53030;
+  --color-bg: #f7fafc;
+  --color-card-bg: #ffffff;
+  --color-text: #1a202c;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.app-header {
+  background: var(--color-primary);
+  color: white;
+  padding: 1rem;
+  text-align: center;
+}
+
+.app-header h1 { margin: 0; font-size: 1.4rem; }
+
+.backend-banner {
+  margin: 0.5rem auto 0;
+  max-width: 600px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+}
+
+#app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.view { display: block; }
+.view[hidden] { display: none; }
+
+.card {
+  background: var(--color-card-bg);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+label { display: block; margin-top: 0.75rem; font-weight: 600; font-size: 0.9rem; }
+
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  margin-top: 0.75rem;
+  border: none;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: var(--color-text);
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn-primary { background: var(--color-primary); color: white; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+.btn-danger { background: var(--color-danger); color: white; }
+.btn-whatsapp { background: #25d366; color: white; }
+.btn-large { width: 100%; font-size: 1.2rem; padding: 1rem; }
+.btn-small { font-size: 0.8rem; padding: 0.3rem 0.6rem; }
+
+.hint { font-size: 0.85rem; color: #4a5568; }
+.error { color: var(--color-danger); font-weight: 600; }
+
+.prize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.5rem;
+}
+
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.qrcode-container { max-width: 160px; }
+.qrcode-container svg { width: 100%; height: auto; }
+
+.share-actions { flex: 1; min-width: 200px; }
+
+.players-list { list-style: none; padding: 0; margin: 0; }
+.players-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #edf2f7;
+}
+.players-list .badge-master {
+  background: var(--color-accent);
+  color: white;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  margin-left: 0.4rem;
+}
+.players-list .badge-ready { color: var(--color-primary); font-weight: 700; }
+.players-list .badge-not-ready { color: #a0aec0; }
+
+.prize-breakdown { list-style: none; padding: 0; }
+.prize-breakdown li { display: flex; justify-content: space-between; padding: 0.2rem 0; }
+
+.current-number-card {
+  text-align: center;
+}
+.current-number {
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.board .cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #edf2f7;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.board .cell.drawn {
+  background: var(--color-primary);
+  color: white;
+}
+
+.my-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.tombola-card {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 2px;
+  background: #cbd5e0;
+  padding: 4px;
+  border-radius: 6px;
+}
+.tombola-card .cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 2px;
+}
+.tombola-card .cell.empty { background: transparent; }
+.tombola-card .cell.marked {
+  background: var(--color-accent);
+  color: white;
+}
+
+.win-toasts {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  left: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.win-toast {
+  background: var(--color-accent);
+  color: white;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  font-weight: 700;
+  animation: fade-in-out 4.5s ease forwards;
+}
+@keyframes fade-in-out {
+  0% { opacity: 0; transform: translateY(-10px); }
+  10% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+#final-results ul { list-style: none; padding: 0; }
+#final-results li { padding: 0.3rem 0; border-bottom: 1px solid #edf2f7; }
+
+/* Celebrazione vincitore (overlay canvas + testo) */
+.tombola-celebration-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tombola-celebration-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tombola-celebration-text {
+  position: relative;
+  color: white;
+  font-size: 2.5rem;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.tombola-celebration-name {
+  font-size: 1.8rem;
+  color: var(--color-accent);
+}
+.tombola-celebration-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .current-number { font-size: 3rem; }
+  .board { grid-template-columns: repeat(6, 1fr); }
+}

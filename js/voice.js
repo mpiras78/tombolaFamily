@@ -1,0 +1,119 @@
+/**
+ * Modulo voce: annuncia i numeri estratti tramite Web Speech API del browser,
+ * con testi in stile romanesco o smorfia napoletana a seconda del tipo di tombola,
+ * e battute occasionali. Pensato per essere attivo di default solo sul dispositivo
+ * del master (un solo "banditore"), ma utilizzabile da chiunque lo attivi.
+ */
+(function (root) {
+  'use strict';
+
+  const JOKE_PROBABILITY = 0.18; // ~1 ogni 5-6 numeri estratti
+  let smorfiaData = null;
+  let jokesByType = { romana: [], napoletana: [] };
+  let dataLoadPromise = null;
+  let recentJokes = []; // evita di ripetere subito la stessa battuta
+
+  function loadData(basePath) {
+    if (dataLoadPromise) return dataLoadPromise;
+    const base = basePath || 'data';
+    dataLoadPromise = Promise.all([
+      fetch(`${base}/smorfia-napoletana.json`).then((r) => r.json()),
+      fetch(`${base}/battute-romana.json`).then((r) => r.json()),
+      fetch(`${base}/battute-napoletana.json`).then((r) => r.json()),
+    ]).then(([smorfia, battuteRomana, battuteNapoletana]) => {
+      smorfiaData = smorfia;
+      jokesByType = { romana: battuteRomana, napoletana: battuteNapoletana };
+    });
+    return dataLoadPromise;
+  }
+
+  function pickVoice() {
+    const voices = root.speechSynthesis ? root.speechSynthesis.getVoices() : [];
+    // Preferisce una voce italiana, se disponibile.
+    return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('it')) || null;
+  }
+
+  function speak(text, { rate = 1, pitch = 1 } = {}) {
+    if (!root.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+      console.warn('[voice] Web Speech API non disponibile su questo browser.');
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'it-IT';
+      utter.rate = rate;
+      utter.pitch = pitch;
+      const voice = pickVoice();
+      if (voice) utter.voice = voice;
+      utter.onend = () => resolve();
+      utter.onerror = () => resolve();
+      root.speechSynthesis.speak(utter);
+    });
+  }
+
+  function phraseForNumber(number, tombolaType) {
+    if (tombolaType === 'napoletana' && smorfiaData && smorfiaData[String(number)]) {
+      return `${number}! ${smorfiaData[String(number)]}`;
+    }
+    // Tombola romana: solo il numero, con un tocco romanesco.
+    return `Numero ${number}!`;
+  }
+
+  function maybeJoke(tombolaType) {
+    const jokes = jokesByType[tombolaType] || [];
+    if (jokes.length === 0) return null;
+    if (Math.random() > JOKE_PROBABILITY) return null;
+
+    const available = jokes.filter((j) => !recentJokes.includes(j));
+    const pool = available.length > 0 ? available : jokes;
+    const joke = pool[Math.floor(Math.random() * pool.length)];
+
+    recentJokes.push(joke);
+    if (recentJokes.length > Math.min(3, jokes.length - 1)) recentJokes.shift();
+    return joke;
+  }
+
+  /**
+   * Annuncia un numero estratto: dice il numero (+ significato se smorfia
+   * napoletana) e, ogni tanto, aggiunge una battuta scherzosa.
+   * Ritorna una Promise che si risolve a fine lettura.
+   */
+  async function announceNumber(number, tombolaType, options = {}) {
+    await loadData(options.basePath);
+    const phrase = phraseForNumber(number, tombolaType);
+    await speak(phrase, { rate: options.rate });
+    const joke = maybeJoke(tombolaType);
+    if (joke) {
+      await speak(joke, { rate: options.rate });
+    }
+    return { phrase, joke };
+  }
+
+  function announceWin(category, username) {
+    const labels = {
+      ambo: 'Ambo',
+      terno: 'Terno',
+      quaterna: 'Quaterna',
+      cinquina: 'Cinquina',
+      tombola: 'TOMBOLA',
+    };
+    const label = labels[category] || category;
+    const text =
+      category === 'tombola'
+        ? `Tombola! Ha vinto ${username}! Complimenti!`
+        : `${label} per ${username}!`;
+    return speak(text, { rate: category === 'tombola' ? 0.95 : 1.05, pitch: 1.1 });
+  }
+
+  function isSupported() {
+    return typeof root.speechSynthesis !== 'undefined';
+  }
+
+  root.TombolaVoice = {
+    loadData,
+    announceNumber,
+    announceWin,
+    speak,
+    isSupported,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

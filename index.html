@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tombola in Famiglia</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <h1>🎉 Tombola in Famiglia</h1>
+  <p id="backend-banner" class="backend-banner" hidden></p>
+</header>
+
+<main id="app">
+
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <div class="card">
+      <h2>Benvenuto!</h2>
+      <button id="btn-create-game" class="btn btn-primary">Crea una nuova partita (sono il master)</button>
+    </div>
+    <div class="card">
+      <h2>Unisciti a una partita</h2>
+      <label for="input-join-game-id">Codice partita</label>
+      <input id="input-join-game-id" type="text" maxlength="5" placeholder="ES. AB12C" autocapitalize="characters" />
+      <button id="btn-join-game" class="btn">Entra</button>
+    </div>
+  </section>
+
+  <!-- MASTER SETUP -->
+  <section id="view-master-setup" class="view" hidden>
+    <div class="card">
+      <h2>Configura la partita</h2>
+      <form id="form-master-setup">
+        <label for="input-tombola-type">Tipo di tombola</label>
+        <select id="input-tombola-type">
+          <option value="romana">Romana</option>
+          <option value="napoletana">Smorfia napoletana</option>
+        </select>
+
+        <label for="input-card-price">Prezzo per cartella (€)</label>
+        <input id="input-card-price" type="number" min="0" step="0.5" value="1" required />
+
+        <h3>Ripartizione premi (%)</h3>
+        <p class="hint">La somma deve fare 100. Gli importi verranno calcolati automaticamente sul totale incassato e potrai modificarli anche dopo, in sala d'attesa.</p>
+        <div class="prize-grid">
+          <label>Ambo <input class="prize-input" data-category="ambo" type="number" min="0" max="100" value="10" /></label>
+          <label>Terno <input class="prize-input" data-category="terno" type="number" min="0" max="100" value="15" /></label>
+          <label>Quaterna <input class="prize-input" data-category="quaterna" type="number" min="0" max="100" value="20" /></label>
+          <label>Cinquina <input class="prize-input" data-category="cinquina" type="number" min="0" max="100" value="20" /></label>
+          <label>Tombola <input class="prize-input" data-category="tombola" type="number" min="0" max="100" value="35" /></label>
+        </div>
+        <p id="prize-sum-error" class="error" hidden></p>
+
+        <button type="submit" class="btn btn-primary">Crea partita</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section id="view-join" class="view" hidden>
+    <div class="card">
+      <h2>Unisciti alla partita <span id="join-game-id-label"></span></h2>
+      <form id="form-join">
+        <label for="input-username">Il tuo nome</label>
+        <input id="input-username" type="text" required maxlength="20" placeholder="Es. Nonna Maria" />
+
+        <label for="input-num-cards">Quante cartelle hai acquistato?</label>
+        <input id="input-num-cards" type="number" min="1" max="6" value="1" required />
+
+        <button type="submit" class="btn btn-primary">Entra in sala d'attesa</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- WAITING ROOM -->
+  <section id="view-waiting-room" class="view" hidden>
+    <div class="card">
+      <h2>Sala d'attesa — Partita <span id="waiting-game-id"></span></h2>
+      <div class="share-row">
+        <div id="qrcode-container" class="qrcode-container"></div>
+        <div class="share-actions">
+          <input id="share-link" type="text" readonly />
+          <button id="btn-copy-link" class="btn">Copia link</button>
+          <a id="btn-whatsapp-share" class="btn btn-whatsapp" target="_blank" rel="noopener">Condividi su WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Giocatori</h3>
+      <ul id="players-list" class="players-list"></ul>
+    </div>
+
+    <div class="card">
+      <h3>Montepremi e premi</h3>
+      <p>Totale incassato: <strong id="total-pot">€0</strong></p>
+      <ul id="prize-breakdown" class="prize-breakdown"></ul>
+      <div id="master-prize-editor" class="master-only" hidden>
+        <h4>Modifica ripartizione (master)</h4>
+        <div class="prize-grid">
+          <label>Ambo <input class="edit-prize-input" data-category="ambo" type="number" min="0" max="100" /></label>
+          <label>Terno <input class="edit-prize-input" data-category="terno" type="number" min="0" max="100" /></label>
+          <label>Quaterna <input class="edit-prize-input" data-category="quaterna" type="number" min="0" max="100" /></label>
+          <label>Cinquina <input class="edit-prize-input" data-category="cinquina" type="number" min="0" max="100" /></label>
+          <label>Tombola <input class="edit-prize-input" data-category="tombola" type="number" min="0" max="100" /></label>
+        </div>
+        <button id="btn-update-prizes" class="btn">Aggiorna premi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Le tue cartelle</h3>
+      <label for="input-update-num-cards">Numero di cartelle</label>
+      <input id="input-update-num-cards" type="number" min="1" max="6" />
+      <button id="btn-update-num-cards" class="btn">Aggiorna</button>
+      <button id="btn-toggle-ready" class="btn btn-primary">Sono pronto</button>
+    </div>
+
+    <div class="card master-only" id="master-start-card" hidden>
+      <button id="btn-start-game" class="btn btn-primary btn-large">Avvia la partita</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="view-game" class="view" hidden>
+    <div class="card current-number-card">
+      <div id="current-number" class="current-number">—</div>
+      <button id="btn-toggle-voice" class="btn btn-small">🔊 Voce: off</button>
+    </div>
+
+    <div class="card master-only" id="master-controls" hidden>
+      <button id="btn-draw-number" class="btn btn-primary">Estrai numero</button>
+      <label><input id="input-auto-draw" type="checkbox" /> Estrazione automatica ogni
+        <select id="input-auto-draw-interval">
+          <option value="5000">5s</option>
+          <option value="8000" selected>8s</option>
+          <option value="12000">12s</option>
+        </select>
+      </label>
+      <button id="btn-end-game" class="btn btn-danger">Termina partita</button>
+    </div>
+
+    <div id="win-toasts" class="win-toasts"></div>
+
+    <div class="card">
+      <h3>Tabellone</h3>
+      <div id="board" class="board"></div>
+    </div>
+
+    <div class="card">
+      <h3>Le tue cartelle</h3>
+      <div id="my-cards" class="my-cards"></div>
+    </div>
+  </section>
+
+  <!-- FINISHED -->
+  <section id="view-finished" class="view" hidden>
+    <div class="card">
+      <h2>Partita conclusa! 🏆</h2>
+      <div id="final-results"></div>
+      <button id="btn-new-game" class="btn btn-primary">Nuova partita</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="js/game-logic.js"></script>
+<script src="js/mock-sync.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/celebration.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

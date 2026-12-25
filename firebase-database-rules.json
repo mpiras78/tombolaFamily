@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "games": {
+      "$gameId": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['config'])"
+      }
+    },
+    ".read": false,
+    ".write": false
+  }
+}
