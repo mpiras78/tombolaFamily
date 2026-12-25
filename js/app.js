@@ -360,9 +360,12 @@ function initWaitingRoom() {
 // --- Gioco ---------------------------------------------------------------------
 
 function renderGame(game) {
-  const drawnNumbers = game.extraction.drawnNumbers || [];
+  // Firebase non conserva campi vuoti/null: appena creata la partita, prima di
+  // qualunque estrazione, "extraction" può non esistere affatto nel nodo letto.
+  const extraction = game.extraction || {};
+  const drawnNumbers = extraction.drawnNumbers || [];
   const drawnSet = new Set(drawnNumbers);
-  const currentNumber = game.extraction.currentNumber;
+  const currentNumber = extraction.currentNumber;
 
   qs('#current-number').textContent = currentNumber || '—';
   qs('#btn-toggle-voice').textContent = `🔊 Voce: ${State.voiceEnabled ? 'on' : 'off'}`;
@@ -460,8 +463,9 @@ function handleWinDiff(game) {
 }
 
 function checkOwnCardsForClaims(game) {
-  const drawnSet = new Set(game.extraction.drawnNumbers || []);
-  const currentNumber = game.extraction.currentNumber;
+  const extraction = game.extraction || {};
+  const drawnSet = new Set(extraction.drawnNumbers || []);
+  const currentNumber = extraction.currentNumber;
   const myCards = Object.entries(game.cards || {}).filter(([, c]) => c.playerId === State.playerId);
 
   myCards.forEach(([cardId, card]) => {
@@ -511,7 +515,7 @@ function initGame() {
       const interval = parseInt(qs('#input-auto-draw-interval').value, 10);
       State.autoDrawHandle = setInterval(async () => {
         const game = State.game;
-        if (!game || (game.extraction.drawnNumbers || []).length >= 90) {
+        if (!game || ((game.extraction || {}).drawnNumbers || []).length >= 90) {
           stopAutoDraw();
           return;
         }
@@ -542,7 +546,7 @@ function renderFinished(game) {
     const amount = (pot * pct) / 100;
     const names = win
       ? win.playerIds
-          .map((pid) => (game.players[pid] ? game.players[pid].username : pid))
+          .map((pid) => ((game.players || {})[pid] ? game.players[pid].username : pid))
           .join(', ')
       : 'Nessun vincitore';
     return `<li><strong>${CATEGORY_LABELS[cat]}</strong> (€${amount.toFixed(2)}): ${escapeHtml(names)}</li>`;
