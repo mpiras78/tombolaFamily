@@ -32,7 +32,9 @@ const State = {
   voiceEnabled: false,
   lastDrawnCount: 0,
   boardMinimized: localStorage.getItem('tombola:boardMinimized') === '1',
+  prizesMinimized: localStorage.getItem('tombola:prizesMinimized') === '1',
   lastPhraseNumber: null,
+  suspenseLevel: Infinity,
 };
 
 function showView(name) {
@@ -208,6 +210,7 @@ function attachGameSubscription(initialGame) {
   State.previousWins = (initialGame && initialGame.wins) || {};
   State.lastDrawnCount = (extraction.drawnNumbers || []).length;
   State.lastPhraseNumber = extraction.currentNumber || null;
+  State.suspenseLevel = initialGame ? computeSuspenseLevel(initialGame, extraction.drawnNumbers || []) : Infinity;
   // Di default solo il master annuncia ad alta voce (un solo "banditore" per tutti);
   // gli altri giocatori possono attivarla manualmente dal pulsante nella schermata di gioco.
   State.voiceEnabled = State.isMaster;
@@ -395,13 +398,104 @@ function renderGame(game) {
   drawBtn.disabled = drawnNumbers.length >= 90;
   drawBtn.textContent = drawnNumbers.length >= 90 ? 'Tutti i numeri estratti' : 'Estrai numero';
 
+  applyPrizesMinimized();
+  renderPrizeStatus(game);
   applyBoardMinimized();
   renderBoard(drawnSet);
   renderMyCards(game, drawnSet);
   handleNewDraw(game, drawnNumbers);
   handleWinDiff(game);
+  checkSuspense(game, drawnNumbers);
 
   State.lastDrawnCount = drawnNumbers.length;
+}
+
+// Box "Premi": percentuale/importo per ogni categoria e, se già vinta, chi l'ha
+// vinta (uno o più giocatori a pari merito sullo stesso numero).
+function renderPrizeStatus(game) {
+  const list = qs('#prize-status-list');
+  const pot = computePot(game);
+  const wins = game.wins || {};
+  list.innerHTML = '';
+  CATEGORIES.forEach((cat) => {
+    const pct = (game.config.prizePercentages && game.config.prizePercentages[cat]) || 0;
+    const amount = (pot * pct) / 100;
+    const win = wins[cat];
+    const li = document.createElement('li');
+    li.className = 'prize-status-item' + (win ? ' won' : '');
+    const winnerNames = win
+      ? win.playerIds
+          .map((pid) => (game.players && game.players[pid] ? game.players[pid].username : 'Un giocatore'))
+          .map(escapeHtml)
+          .join(', ')
+      : null;
+    li.innerHTML = `
+      <span class="prize-status-label">${CATEGORY_LABELS[cat]}</span>
+      <span class="prize-status-amount">€${amount.toFixed(2)}</span>
+      <span class="prize-status-winner">${win ? `🏅 ${winnerNames}` : '— da vincere —'}</span>
+    `;
+    list.appendChild(li);
+  });
+}
+
+function applyPrizesMinimized() {
+  const list = qs('#prize-status-list');
+  const btn = qs('#btn-toggle-prizes');
+  list.hidden = State.prizesMinimized;
+  btn.textContent = State.prizesMinimized ? 'Mostra premi' : 'Nascondi premi';
+}
+
+// Calcola il "livello di suspense" corrente (quanti numeri mancano al giocatore più
+// vicino alla tombola, Infinity se non applicabile) a partire dallo stato di gioco.
+function computeSuspenseLevel(game, drawnNumbers) {
+  const lowerCategories = ['ambo', 'terno', 'quaterna', 'cinquina'];
+  const wins = game.wins || {};
+  const allLowerWon = lowerCategories.every((cat) => wins[cat] && wins[cat].playerIds && wins[cat].playerIds.length > 0);
+  if (!allLowerWon || wins.tombola) return Infinity;
+
+  const drawnSet = new Set(drawnNumbers);
+  let minMissing = Infinity;
+  Object.values(game.cards || {}).forEach((card) => {
+    const numbers = card.numbers || [];
+    const matched = numbers.filter((n) => drawnSet.has(n)).length;
+    const missing = numbers.length - matched;
+    if (missing > 0 && missing < minMissing) minMissing = missing;
+  });
+  return minMissing;
+}
+
+// Rileva momenti "di suspense": quando tutte le categorie fino alla cinquina sono
+// già state vinte e a qualcuno manca pochissimo (2-3 numeri) per fare tombola.
+// Il livello (3 -> 2 -> 1 numeri mancanti) viene tracciato in State.suspenseLevel
+// per mostrare il messaggio solo quando la situazione diventa più "calda", non ad
+// ogni singola estrazione.
+function checkSuspense(game, drawnNumbers) {
+  const minMissing = computeSuspenseLevel(game, drawnNumbers);
+  if (minMissing > 3 || minMissing >= State.suspenseLevel) {
+    State.suspenseLevel = minMissing;
+    return;
+  }
+
+  State.suspenseLevel = minMissing;
+  const messages = {
+    3: '👀 Attenzione... c\'è qualcuno molto vicino a fare TOMBOLA!',
+    2: '🔥 Suspense! A qualcuno mancano solo 2 numeri per la tombola!',
+    1: '🚨 Un numero solo! Qualcuno è a un passo dalla TOMBOLA!',
+  };
+  const message = messages[minMissing] || messages[3];
+  showSuspenseToast(message);
+  if (State.voiceEnabled && window.TombolaVoice) {
+    window.TombolaVoice.speak(message.replace(/[^\p{L}\p{N}\s!.,]/gu, ''), { rate: 1.05, pitch: 1.1 });
+  }
+}
+
+function showSuspenseToast(message) {
+  const container = qs('#win-toasts');
+  const el = document.createElement('div');
+  el.className = 'win-toast suspense-toast';
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
 }
 
 // Mostra, solo al master, la frase associata al numero estratto (es. "47! Il morto
@@ -568,6 +662,12 @@ function initGame() {
     applyBoardMinimized();
   });
 
+  qs('#btn-toggle-prizes').addEventListener('click', () => {
+    State.prizesMinimized = !State.prizesMinimized;
+    localStorage.setItem('tombola:prizesMinimized', State.prizesMinimized ? '1' : '0');
+    applyPrizesMinimized();
+  });
+
   qs('#btn-draw-number').addEventListener('click', async () => {
     await State.backend.drawNumber(State.gameId);
   });
@@ -634,6 +734,7 @@ function initFinished() {
       previousWins: {},
       lastDrawnCount: 0,
       lastPhraseNumber: null,
+      suspenseLevel: Infinity,
     });
     showView('home');
   });

@@ -15,6 +15,54 @@
 
   const COLORS = ['#ffcc00', '#ff5e5e', '#4fd1c5', '#7f9cf5', '#f687b3', '#68d391'];
 
+  let audioCtx = null;
+  function getAudioContext() {
+    const Ctor = root.AudioContext || root.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!audioCtx) audioCtx = new Ctor();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(ctx, freq, startTime, duration, type, peakGain) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  /**
+   * Piccola fanfara "di trombe" sintetizzata via Web Audio API (nessun file audio
+   * esterno: niente asset da scaricare/bundlare, niente rischi di copyright),
+   * suonata insieme ai coriandoli quando qualcuno fa tombola. Ogni nota è formata da
+   * due oscillatori leggermente "detuned" per dare un timbro più pieno, da ottoni.
+   */
+  function playFanfare() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.05;
+      const notes = [
+        { freq: 523.25, start: 0, dur: 0.16 }, // Do5
+        { freq: 523.25, start: 0.2, dur: 0.16 }, // Do5
+        { freq: 523.25, start: 0.4, dur: 0.16 }, // Do5
+        { freq: 659.25, start: 0.62, dur: 0.75 }, // Mi5, nota finale tenuta
+      ];
+      notes.forEach(({ freq, start, dur }) => {
+        playTone(ctx, freq, now + start, dur, 'sawtooth', 0.22);
+        playTone(ctx, freq * 1.004, now + start, dur, 'square', 0.12);
+      });
+    } catch (err) {
+      console.warn('[celebration] Impossibile riprodurre la fanfara audio.', err);
+    }
+  }
+
   function createOverlay() {
     const overlay = document.createElement('div');
     overlay.className = 'tombola-celebration-overlay';
@@ -103,6 +151,7 @@
       username
     )}</span>`;
 
+    playFanfare();
     const stopConfetti = runConfetti(canvas, durationMs);
 
     let closed = false;

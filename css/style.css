@@ -183,6 +183,43 @@ select {
 .prize-breakdown { list-style: none; padding: 0; }
 .prize-breakdown li { display: flex; justify-content: space-between; padding: 0.2rem 0; }
 
+.prize-status-list { list-style: none; padding: 0; margin: 0; }
+.prize-status-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  margin-bottom: 0.35rem;
+  background: #f7f4e9;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.prize-status-item.won {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(27, 107, 67, 0.08));
+  border-color: var(--color-accent);
+}
+.prize-status-label { font-weight: 700; flex: 1 1 auto; }
+.prize-status-amount { font-weight: 700; color: var(--color-primary-dark); }
+.prize-status-winner {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: #6b5d2f;
+}
+.prize-status-item.won .prize-status-winner { color: var(--color-red-dark); font-weight: 700; }
+
+.suspense-toast {
+  background: linear-gradient(135deg, var(--color-accent), #b8860b);
+  color: var(--color-text);
+  border: 1px solid var(--color-primary-dark);
+  animation: fade-in-out 4.5s ease forwards, suspense-pulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes suspense-pulse {
+  from { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+  to { box-shadow: 0 2px 14px rgba(212, 175, 55, 0.7); }
+}
+
 .current-number-card {
   text-align: center;
 }
@@ -225,8 +262,8 @@ select {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
 }
 /* Specificità: senza questa regola, ".board { display: grid }" (stylesheet
    dell'autore) vince sempre sul default del browser "[hidden] { display: none }"
@@ -241,7 +278,7 @@ select {
   border-radius: 50%;
   border: 1px solid rgba(27, 107, 67, 0.25);
   background: #fdfcf6;
-  font-size: 0.8rem;
+  font-size: 0.65rem;
   font-weight: 700;
 }
 .board .cell.drawn {
@@ -355,5 +392,6 @@ select {
 
 @media (max-width: 480px) {
   .current-number { width: 4.5rem; height: 4.5rem; line-height: 4.5rem; font-size: 2rem; }
-  .board { grid-template-columns: repeat(6, 1fr); }
+  .board { gap: 2px; }
+  .board .cell { font-size: 0.55rem; }
 }
