@@ -139,32 +139,43 @@
   /**
    * Annuncia un numero estratto: dice il numero (+ significato se smorfia
    * napoletana) e, ogni tanto, aggiunge una battuta scherzosa.
-   * Se options.audioBasePath (default 'audio') contiene i clip pre-registrati
-   * generati da scripts/generate-voice-clips.py, li riproduce invece di usare
-   * la sintesi vocale del browser (voce migliore e identica su ogni
-   * dispositivo); se un clip manca o la riproduzione fallisce, ripiega in modo
-   * trasparente su speechSynthesis.
+   * Se è stata scelta esplicitamente una voce dal menu "Voce da usare" (vedi
+   * setPreferredVoiceURI), ha sempre la precedenza ed è usata via
+   * speechSynthesis — altrimenti (opzione "Automatica"), se
+   * options.audioBasePath (default 'audio') contiene i clip pre-registrati
+   * generati da scripts/generate-voice-clips.py, li riproduce invece (voce
+   * migliore e identica su ogni dispositivo); se un clip manca o la
+   * riproduzione fallisce, ripiega in modo trasparente su speechSynthesis.
    * Ritorna una Promise che si risolve a fine lettura.
    */
   async function announceNumber(number, tombolaType, options = {}) {
     await loadData(options.basePath);
     const audioBase = options.audioBasePath || 'audio';
     const phrase = phraseForNumber(number, tombolaType);
+    const useBrowserVoice = !!getPreferredVoiceURI();
 
-    try {
-      await playClip(`${audioBase}/${tombolaType}/numero-${number}.mp3`);
-    } catch (err) {
+    if (useBrowserVoice) {
       await speak(phrase, { rate: options.rate });
+    } else {
+      try {
+        await playClip(`${audioBase}/${tombolaType}/numero-${number}.mp3`);
+      } catch (err) {
+        await speak(phrase, { rate: options.rate });
+      }
     }
 
     const joke = maybeJoke(tombolaType);
     if (joke) {
-      const jokeIndex = (jokesByType[tombolaType] || []).indexOf(joke);
-      try {
-        if (jokeIndex < 0) throw new Error('battuta non trovata nell\'elenco caricato');
-        await playClip(`${audioBase}/${tombolaType}/battuta-${jokeIndex + 1}.mp3`);
-      } catch (err) {
+      if (useBrowserVoice) {
         await speak(joke, { rate: options.rate });
+      } else {
+        const jokeIndex = (jokesByType[tombolaType] || []).indexOf(joke);
+        try {
+          if (jokeIndex < 0) throw new Error('battuta non trovata nell\'elenco caricato');
+          await playClip(`${audioBase}/${tombolaType}/battuta-${jokeIndex + 1}.mp3`);
+        } catch (err) {
+          await speak(joke, { rate: options.rate });
+        }
       }
     }
     return { phrase, joke };

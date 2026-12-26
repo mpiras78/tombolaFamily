@@ -724,7 +724,7 @@ function populateVoiceSelect() {
   const voices = window.TombolaVoice.listItalianVoices();
   if (voices.length === 0) return; // niente ancora: si riprova a 'voiceschanged'
   const preferred = window.TombolaVoice.getPreferredVoiceURI();
-  const options = ['<option value="">Automatica (migliore disponibile)</option>'].concat(
+  const options = ['<option value="">Automatica (usa gli annunci pre-registrati, se disponibili)</option>'].concat(
     voices.map(
       (v) =>
         `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)}${v.localService ? '' : ' ⭐'}</option>`
