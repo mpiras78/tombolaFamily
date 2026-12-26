@@ -1,0 +1,14 @@
+{
+  "name": "tombola-famiglia",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web app statica per giocare a tombola in famiglia (nessun backend custom).",
+  "scripts": {
+    "test": "node --test tests/",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.35.6"
+  }
+}

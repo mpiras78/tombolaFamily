@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Tombola in Famiglia">
+  <defs>
+    <radialGradient id="bauble" cx="35%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#2f8f5c" />
+      <stop offset="55%" stop-color="#1b6b43" />
+      <stop offset="100%" stop-color="#0e4229" />
+    </radialGradient>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6e27a" />
+      <stop offset="50%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#b3892a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sfondo quadrato arrotondato (comodo per maschere PNG/ICO/apple-touch-icon) -->
+  <rect x="0" y="0" width="100" height="100" rx="22" fill="#fdf8ec" />
+
+  <!-- Gancio dell'ornamento -->
+  <rect x="46" y="4" width="8" height="10" rx="3" fill="url(#goldRing)" />
+  <circle cx="50" cy="6" r="4" fill="none" stroke="url(#goldRing)" stroke-width="2.5" />
+
+  <!-- Pallina di Natale (corpo della tombola) -->
+  <circle cx="50" cy="56" r="40" fill="url(#bauble)" stroke="url(#goldRing)" stroke-width="4" />
+  <!-- fascia decorativa dorata della pallina -->
+  <rect x="10" y="44" width="80" height="10" fill="url(#goldRing)" opacity="0.9" />
+
+  <!-- Cartella della tombola -->
+  <rect x="27" y="38" width="46" height="38" rx="5" fill="#fffdf7" stroke="#d4af37" stroke-width="2.5" />
+  <!-- griglia 3x3 -->
+  <line x1="42.3" y1="38" x2="42.3" y2="76" stroke="#c9c2a8" stroke-width="1.6" />
+  <line x1="57.6" y1="38" x2="57.6" y2="76" stroke="#c9c2a8" stroke-width="1.6" />
+  <line x1="27" y1="50.7" x2="73" y2="50.7" stroke="#c9c2a8" stroke-width="1.6" />
+  <line x1="27" y1="63.3" x2="73" y2="63.3" stroke="#c9c2a8" stroke-width="1.6" />
+
+  <!-- numeri estratti/marcati -->
+  <circle cx="34.6" cy="44.3" r="4.6" fill="#b3222c" />
+  <circle cx="65.3" cy="57" r="4.6" fill="#b3222c" />
+  <circle cx="34.6" cy="69.6" r="4.6" fill="#d4af37" />
+  <circle cx="50" cy="57" r="4.6" fill="#1b6b43" opacity="0.85" />
+
+  <!-- stella dorata in cima -->
+  <path d="M50 16 L52.3 21.6 L58.3 22.1 L53.7 26 L55.1 32 L50 28.7 L44.9 32 L46.3 26 L41.7 22.1 L47.7 21.6 Z" fill="url(#goldRing)" />
+</svg>

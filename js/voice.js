@@ -71,6 +71,31 @@
     return listItalianVoices()[0] || null;
   }
 
+  /**
+   * Riproduce un clip audio pre-registrato (vedi scripts/generate-voice-clips.py).
+   * Risolve a fine riproduzione; rifiuta se il file manca o la riproduzione fallisce
+   * (es. path 404, formato non supportato, autoplay bloccato), così il chiamante può
+   * ripiegare sulla sintesi vocale del browser.
+   */
+  function playClip(path) {
+    return new Promise((resolve, reject) => {
+      const audio = new Audio(path);
+      audio.preload = 'auto';
+      let settled = false;
+      const settle = (ok) => {
+        if (settled) return;
+        settled = true;
+        ok ? resolve() : reject(new Error(`Impossibile riprodurre il clip audio: ${path}`));
+      };
+      audio.addEventListener('ended', () => settle(true));
+      audio.addEventListener('error', () => settle(false));
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => settle(false));
+      }
+    });
+  }
+
   function speak(text, { rate = 1, pitch = 1 } = {}) {
     if (!root.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
       console.warn('[voice] Web Speech API non disponibile su questo browser.');
@@ -114,15 +139,33 @@
   /**
    * Annuncia un numero estratto: dice il numero (+ significato se smorfia
    * napoletana) e, ogni tanto, aggiunge una battuta scherzosa.
+   * Se options.audioBasePath (default 'audio') contiene i clip pre-registrati
+   * generati da scripts/generate-voice-clips.py, li riproduce invece di usare
+   * la sintesi vocale del browser (voce migliore e identica su ogni
+   * dispositivo); se un clip manca o la riproduzione fallisce, ripiega in modo
+   * trasparente su speechSynthesis.
    * Ritorna una Promise che si risolve a fine lettura.
    */
   async function announceNumber(number, tombolaType, options = {}) {
     await loadData(options.basePath);
+    const audioBase = options.audioBasePath || 'audio';
     const phrase = phraseForNumber(number, tombolaType);
-    await speak(phrase, { rate: options.rate });
+
+    try {
+      await playClip(`${audioBase}/${tombolaType}/numero-${number}.mp3`);
+    } catch (err) {
+      await speak(phrase, { rate: options.rate });
+    }
+
     const joke = maybeJoke(tombolaType);
     if (joke) {
-      await speak(joke, { rate: options.rate });
+      const jokeIndex = (jokesByType[tombolaType] || []).indexOf(joke);
+      try {
+        if (jokeIndex < 0) throw new Error('battuta non trovata nell\'elenco caricato');
+        await playClip(`${audioBase}/${tombolaType}/battuta-${jokeIndex + 1}.mp3`);
+      } catch (err) {
+        await speak(joke, { rate: options.rate });
+      }
     }
     return { phrase, joke };
   }

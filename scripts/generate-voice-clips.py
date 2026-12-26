@@ -42,6 +42,7 @@ Rigenera solo i file mancanti per default; usa --force per rifare tutto.
 import argparse
 import asyncio
 import json
+import ssl
 import sys
 from pathlib import Path
 
@@ -54,15 +55,47 @@ except ImportError:
     )
     sys.exit(1)
 
+
+def patch_ssl_context(insecure: bool, ca_bundle: str | None):
+    """
+    edge-tts crea UN SOLO ssl.SSLContext al momento dell'import (basato sul
+    bundle di CA di 'certifi'), condiviso da tutte le richieste interne.
+
+    Sulle reti aziendali con un proxy che fa "SSL inspection" (un certificato
+    radice autofirmato inserito nella catena per ispezionare il traffico
+    HTTPS), la verifica fallisce con CERTIFICATE_VERIFY_FAILED / "self signed
+    certificate in certificate chain": quel certificato aziendale non è nel
+    bundle di certifi, e non basta che sia installato nello store Windows,
+    perché certifi/edge-tts non lo consultano.
+
+    Qui MUTIAMO IN PLACE l'oggetto SSLContext già importato da edge-tts
+    (non lo sostituiamo con uno nuovo): deve restare lo stesso oggetto che i
+    moduli interni (communicate.py, voices.py) hanno già agganciato con
+    `from .network import SSL_CTX`, altrimenti la modifica non avrebbe effetto.
+    """
+    import edge_tts.network as _edge_network
+
+    if ca_bundle:
+        _edge_network.SSL_CTX.load_verify_locations(cafile=ca_bundle)
+        print(f"[ssl] Aggiunto il certificato CA aziendale alla verifica: {ca_bundle}")
+
+    if insecure:
+        _edge_network.SSL_CTX.check_hostname = False
+        _edge_network.SSL_CTX.verify_mode = ssl.CERT_NONE
+        print(
+            "[ssl] ATTENZIONE: verifica del certificato TLS DISATTIVATA (--insecure-ssl). "
+            "Usalo solo come soluzione temporanea su una rete fidata."
+        )
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 AUDIO_DIR = ROOT / "audio"
 
-# Voci neurali italiane consigliate (elenco indicativo: usa --list-voices per
-# vedere quelle davvero disponibili nel tuo momento/regione).
+# Voci neurali italiane consigliate (le uniche due attualmente offerte da Edge
+# per l'italiano, verificate con --list-voices: una maschile e una femminile).
 SUGGESTED_VOICES = {
     "romana": "it-IT-DiegoNeural",       # voce maschile, buona per un "banditore" romano
-    "napoletana": "it-IT-GiuseppeNeural",  # voce maschile, alternativa: it-IT-IsabellaNeural (femminile)
+    "napoletana": "it-IT-IsabellaNeural",  # voce femminile, per differenziarla dalla romana
 }
 
 
@@ -145,7 +178,21 @@ def main():
     parser.add_argument("--voice-napoletana", default=SUGGESTED_VOICES["napoletana"], help="Voce da usare per la smorfia napoletana.")
     parser.add_argument("--only", choices=["romana", "napoletana"], default=None, help="Genera solo un tipo di tombola.")
     parser.add_argument("--force", action="store_true", help="Rigenera anche i file già esistenti.")
+    parser.add_argument(
+        "--ca-bundle",
+        default=None,
+        help="Percorso a un file .pem/.crt con il certificato radice della tua rete aziendale, "
+        "da aggiungere a quelli fidati (soluzione consigliata se la tua azienda usa un proxy con SSL inspection).",
+    )
+    parser.add_argument(
+        "--insecure-ssl",
+        action="store_true",
+        help="Disattiva la verifica del certificato TLS (workaround rapido per errori "
+        "CERTIFICATE_VERIFY_FAILED su reti aziendali; usare solo su reti fidate).",
+    )
     args = parser.parse_args()
+
+    patch_ssl_context(args.insecure_ssl, args.ca_bundle)
 
     if args.list_voices:
         asyncio.run(list_voices())

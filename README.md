@@ -24,16 +24,44 @@ tombola/
     firebase-config.js     configurazione del TUO progetto Firebase (da compilare, vedi sotto)
     firebase-sync.js       sincronizzazione reale via Firebase Realtime Database
     mock-sync.js            sincronizzazione "demo" locale via localStorage (nessuna rete)
-    voice.js                annuncio vocale dei numeri (Web Speech API) + battute
+    voice.js                annuncio vocale dei numeri: riproduce i clip audio pre-registrati
+                             in audio/ se presenti, altrimenti ripiega sulla sintesi vocale del
+                             browser (Web Speech API); gestisce anche le battute
     celebration.js          animazione di festeggiamento quando qualcuno fa tombola
   data/
     smorfia-napoletana.json  significati tradizionali della smorfia napoletana (1-90)
     battute-romana.json      battute in stile romanesco
     battute-napoletana.json  battute in stile napoletano
+  audio/                    clip mp3 pre-registrati (opzionali, generati con lo script sotto):
+    romana/numero-1.mp3 ... numero-90.mp3, battuta-1.mp3 ... battuta-N.mp3
+    napoletana/numero-1.mp3 ... numero-90.mp3, battuta-1.mp3 ... battuta-N.mp3
+  assets/
+    icon.svg                 icona del sito, sorgente vettoriale (committata, usata subito come favicon)
+    icons/icon-180/192/512.png  PNG generati da icon.svg per apple-touch-icon/manifest (vedi sotto)
+  manifest.webmanifest       web app manifest (nome, colori, icone) per "Installa app"/"Crea collegamento"
+  scripts/
+    generate-voice-clips.py  genera i clip in audio/ con voci neurali gratuite (Microsoft Edge,
+                              via la libreria Python "edge-tts"); vedi istruzioni nel file stesso
+    generate-icons.mjs       genera favicon.ico + assets/icons/*.png da assets/icon.svg
   tests/
     game-logic.test.js      test automatici (Node.js built-in test runner)
   firebase-database-rules.json  regole di sicurezza di esempio per il Realtime Database
 ```
+
+### Generare favicon.ico e le icone PNG (una tantum)
+
+`assets/icon.svg` è già collegato in `index.html` e funziona subito come favicon nei
+browser moderni. Per generare anche `favicon.ico` e i PNG usati da
+`manifest.webmanifest`/apple-touch-icon (serve per avere l'icona della tombola quando fai
+"Crea collegamento sul desktop" o "Installa app"/"Aggiungi a schermata Home"):
+
+```
+npm install
+npm run icons
+```
+
+Rigeneralo ogni volta che modifichi `assets/icon.svg`.
+
 
 ## Come giocare (modalità demo, senza configurare nulla)
 
@@ -176,9 +204,15 @@ l'esecuzione di comandi/git non sia bloccata).
 - **Un solo "banditore"**: di default solo il dispositivo del master annuncia i numeri ad
   alta voce (evita che tutti i telefoni parlino insieme); gli altri giocatori possono
   attivare la propria voce dal pulsante nella schermata di gioco.
-- **Voce generica**: la sintesi vocale usa la voce italiana del browser (Web Speech API);
-  non riproduce un vero accento regionale, ma i testi sono in stile romanesco o smorfia
-  napoletana a seconda del tipo di tombola scelto.
+- **Voce**: se nella cartella `audio/` sono presenti i clip pre-registrati (generati con
+  `scripts/generate-voice-clips.py`, voci neurali gratuite di Microsoft Edge), vengono
+  usati quelli — stessa qualità su ogni dispositivo/browser. In assenza dei clip (o se un
+  file manca), si ripiega automaticamente sulla sintesi vocale del browser (Web Speech
+  API); è possibile scegliere tra le voci italiane disponibili dal menu a tendina nella
+  schermata di gioco. I testi sono comunque in stile romanesco o smorfia napoletana a
+  seconda del tipo di tombola scelto. Gli annunci di vincita (ambo, terno, ecc., che
+  contengono il nome del giocatore) usano sempre la sintesi vocale del browser, perché
+  non possono essere pre-registrati in anticipo.
 - **Il master guida l'estrazione**: tramite un pulsante manuale o un'estrazione
   automatica a intervallo configurabile; se il master chiude il browser durante la
   partita, l'estrazione si ferma (nessun backend che la sostituisca).
