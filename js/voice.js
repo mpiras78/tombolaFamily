@@ -27,10 +27,48 @@
     return dataLoadPromise;
   }
 
+  const VOICE_PREF_KEY = 'tombola:voiceURI';
+
+  /**
+   * Elenca le voci italiane disponibili nel browser, ordinate mettendo per prime
+   * quelle "di rete" (localService: false, tipicamente le voci Google/Microsoft
+   * Online), che suonano molto più naturali delle voci di sistema offline
+   * (es. eSpeak su Windows/Linux, spesso l'unica opzione di default).
+   */
+  function listItalianVoices() {
+    const voices = root.speechSynthesis ? root.speechSynthesis.getVoices() : [];
+    return voices
+      .filter((v) => v.lang && v.lang.toLowerCase().startsWith('it'))
+      .sort((a, b) => Number(a.localService) - Number(b.localService));
+  }
+
+  function getPreferredVoiceURI() {
+    try {
+      return localStorage.getItem(VOICE_PREF_KEY) || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function setPreferredVoiceURI(voiceURI) {
+    try {
+      if (voiceURI) localStorage.setItem(VOICE_PREF_KEY, voiceURI);
+      else localStorage.removeItem(VOICE_PREF_KEY);
+    } catch (err) {
+      /* storage non disponibile: ignora */
+    }
+  }
+
   function pickVoice() {
     const voices = root.speechSynthesis ? root.speechSynthesis.getVoices() : [];
-    // Preferisce una voce italiana, se disponibile.
-    return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('it')) || null;
+    const preferredURI = getPreferredVoiceURI();
+    if (preferredURI) {
+      const preferred = voices.find((v) => v.voiceURI === preferredURI);
+      if (preferred) return preferred;
+    }
+    // Nessuna preferenza salvata (o voce non più disponibile): sceglie la migliore
+    // voce italiana disponibile secondo l'euristica di listItalianVoices().
+    return listItalianVoices()[0] || null;
   }
 
   function speak(text, { rate = 1, pitch = 1 } = {}) {
@@ -125,5 +163,8 @@
     getPhrase,
     speak,
     isSupported,
+    listItalianVoices,
+    getPreferredVoiceURI,
+    setPreferredVoiceURI,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -696,6 +696,42 @@ function initGame() {
     State.voiceEnabled = !State.voiceEnabled;
     e.target.textContent = `🔊 Voce: ${State.voiceEnabled ? 'on' : 'off'}`;
   });
+
+  populateVoiceSelect();
+  if (window.speechSynthesis) {
+    // Chrome carica l'elenco voci in modo asincrono: al primo giro potrebbe
+    // essere ancora vuoto, quindi ripopoliamo quando l'evento scatta.
+    window.speechSynthesis.addEventListener('voiceschanged', populateVoiceSelect);
+  }
+
+  qs('#input-voice-select').addEventListener('change', (e) => {
+    window.TombolaVoice.setPreferredVoiceURI(e.target.value);
+  });
+
+  qs('#btn-test-voice').addEventListener('click', () => {
+    if (window.TombolaVoice) {
+      window.TombolaVoice.speak('Quarantasette, morto che parla! Prova voce completata.', { rate: 1 });
+    }
+  });
+}
+
+// Popola il menu a tendina delle voci italiane disponibili nel browser, mettendo
+// per prime quelle "di rete" (più naturali) e segnandole con una ⭐.
+function populateVoiceSelect() {
+  if (!window.TombolaVoice) return;
+  const select = qs('#input-voice-select');
+  if (!select) return;
+  const voices = window.TombolaVoice.listItalianVoices();
+  if (voices.length === 0) return; // niente ancora: si riprova a 'voiceschanged'
+  const preferred = window.TombolaVoice.getPreferredVoiceURI();
+  const options = ['<option value="">Automatica (migliore disponibile)</option>'].concat(
+    voices.map(
+      (v) =>
+        `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)}${v.localService ? '' : ' ⭐'}</option>`
+    )
+  );
+  select.innerHTML = options.join('');
+  select.value = voices.some((v) => v.voiceURI === preferred) ? preferred : '';
 }
 
 // --- Fine partita -----------------------------------------------------------------
