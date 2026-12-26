@@ -158,11 +158,21 @@ async function startJoinFlow(gameId, isMasterFlag) {
     return;
   }
 
+  // Aggiorna l'URL con ?game=<id>: senza questo, un refresh della pagina (in
+  // particolare per il master, che crea la partita senza mai passare da un link con
+  // ?game=) riparte dalla home e la partita sembra "persa", anche se sul backend è
+  // ancora viva. Con ?game= in URL, al ricaricamento initHome() rilancia
+  // automaticamente startJoinFlow e, grazie al playerId salvato in localStorage più
+  // sotto, si rientra direttamente nella schermata corretta (attesa/gioco/fine).
+  const url = new URL(location.href);
+  url.searchParams.set('game', gameId);
+  history.replaceState(null, '', url.toString());
+
   const existingPlayerId = localStorage.getItem(`tombola:playerId:${gameId}`);
   if (existingPlayerId && game.players && game.players[existingPlayerId]) {
     State.playerId = existingPlayerId;
     State.isMaster = !!game.players[existingPlayerId].isMaster;
-    attachGameSubscription();
+    attachGameSubscription(game);
     return;
   }
 
@@ -186,12 +196,18 @@ function initJoin() {
   });
 }
 
-function attachGameSubscription() {
+function attachGameSubscription(initialGame) {
   if (State.unsubscribe) State.unsubscribe();
   State.achievedByCard = {};
-  State.previousWins = {};
-  State.lastDrawnCount = 0;
-  State.lastPhraseNumber = null;
+  // Se ci si ricollega a una partita già avviata (es. dopo un refresh del master o di
+  // un giocatore), inizializza lo stato "già visto" con i dati correnti della
+  // partita invece di azzerarlo: altrimenti al primo aggiornamento ricevuto tutti i
+  // numeri e le vincite già avvenuti verrebbero trattati come "nuovi", facendo
+  // ripartire annunci vocali e toast di vincita già mostrati prima del refresh.
+  const extraction = (initialGame && initialGame.extraction) || {};
+  State.previousWins = (initialGame && initialGame.wins) || {};
+  State.lastDrawnCount = (extraction.drawnNumbers || []).length;
+  State.lastPhraseNumber = extraction.currentNumber || null;
   // Di default solo il master annuncia ad alta voce (un solo "banditore" per tutti);
   // gli altri giocatori possono attivarla manualmente dal pulsante nella schermata di gioco.
   State.voiceEnabled = State.isMaster;

@@ -1,31 +1,75 @@
 :root {
-  --color-primary: #2f855a;
-  --color-primary-dark: #22543d;
-  --color-accent: #d69e2e;
-  --color-danger: #c53030;
-  --color-bg: #f7fafc;
-  --color-card-bg: #ffffff;
-  --color-text: #1a202c;
-  --radius: 10px;
+  --color-primary: #1b6b43;
+  --color-primary-dark: #0e4229;
+  --color-accent: #d4af37;
+  --color-gold-light: #f6e27a;
+  --color-red: #b3222c;
+  --color-red-dark: #7a1620;
+  --color-danger: #b3222c;
+  --color-bg: #f4f1e8;
+  --color-card-bg: #fffdf7;
+  --color-text: #1f2a22;
+  --radius: 14px;
+  --font-display: 'Mountains of Christmas', 'Segoe UI', cursive;
+  --font-body: 'Poppins', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
   background: var(--color-bg);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(27, 107, 67, 0.08) 0, transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(179, 34, 44, 0.08) 0, transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.08) 0, transparent 45%);
   color: var(--color-text);
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Nevicata decorativa in puro CSS (nessuna immagine/JS): alcuni "fiocchi" che
+   cadono lentamente dall'alto, dietro al contenuto. */
+body::before {
+  content: '❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆';
+  position: fixed;
+  inset: -10% 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 1.4rem;
+  letter-spacing: 3vw;
+  color: rgba(27, 107, 67, 0.18);
+  pointer-events: none;
+  z-index: 0;
+  animation: snowfall 18s linear infinite;
+}
+@keyframes snowfall {
+  from { transform: translateY(-20px); }
+  to { transform: translateY(110vh); }
 }
 
 .app-header {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
   color: white;
-  padding: 1rem;
+  padding: 1.2rem 1rem;
   text-align: center;
+  position: relative;
+  z-index: 1;
+  border-bottom: 4px dashed var(--color-accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
-.app-header h1 { margin: 0; font-size: 1.4rem; }
+.app-header h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  letter-spacing: 0.02em;
+  color: var(--color-gold-light);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
 
 .backend-banner {
   margin: 0.5rem auto 0;
@@ -40,6 +84,8 @@ body {
   max-width: 720px;
   margin: 0 auto;
   padding: 1rem;
+  position: relative;
+  z-index: 1;
 }
 
 .view { display: block; }
@@ -47,10 +93,11 @@ body {
 
 .card {
   background: var(--color-card-bg);
+  border: 1px solid rgba(212, 175, 55, 0.4);
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(14, 66, 41, 0.1);
 }
 
 label { display: block; margin-top: 0.75rem; font-weight: 600; font-size: 0.9rem; }
@@ -68,24 +115,31 @@ select {
 
 .btn {
   display: inline-block;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.1rem;
   margin-top: 0.75rem;
-  border: none;
-  border-radius: 6px;
-  background: #e2e8f0;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 999px;
+  background: #f1ede1;
   color: var(--color-text);
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   text-align: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); }
+.btn:active { transform: translateY(0); }
 
-.btn-primary { background: var(--color-primary); color: white; }
-.btn-primary:hover { background: var(--color-primary-dark); }
-.btn-danger { background: var(--color-danger); color: white; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: white;
+}
+.btn-primary:hover { background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary)); }
+.btn-danger { background: linear-gradient(135deg, var(--color-red), var(--color-red-dark)); color: white; }
 .btn-whatsapp { background: #25d366; color: white; }
 .btn-large { width: 100%; font-size: 1.2rem; padding: 1rem; }
-.btn-small { font-size: 0.8rem; padding: 0.3rem 0.6rem; }
+.btn-small { font-size: 0.8rem; padding: 0.3rem 0.7rem; }
 
 .hint { font-size: 0.85rem; color: #4a5568; }
 .error { color: var(--color-danger); font-weight: 600; }
@@ -149,15 +203,24 @@ select {
   margin: 0;
 }
 .current-number {
-  font-size: 4rem;
+  font-size: 2.6rem;
   font-weight: 800;
-  color: var(--color-primary);
+  font-family: var(--font-display);
+  color: white;
+  width: 6rem;
+  height: 6rem;
+  line-height: 6rem;
+  text-align: center;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--color-red) 0%, var(--color-red-dark) 70%);
+  box-shadow: 0 0 0 4px var(--color-accent), 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 .current-number-phrase {
   font-size: 1.1rem;
   font-style: italic;
-  color: var(--color-text-muted, #666);
-  margin: 0.25rem 0 0.5rem;
+  color: var(--color-primary-dark);
+  margin: 0.6rem 0 0.5rem;
 }
 
 .board {
@@ -165,19 +228,27 @@ select {
   grid-template-columns: repeat(10, 1fr);
   gap: 4px;
 }
+/* Specificità: senza questa regola, ".board { display: grid }" (stylesheet
+   dell'autore) vince sempre sul default del browser "[hidden] { display: none }"
+   (stylesheet dello user-agent), quindi il tasto "Nascondi tabellone" non aveva
+   alcun effetto visivo. */
+.board[hidden] { display: none; }
 .board .cell {
   aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  background: #edf2f7;
+  border-radius: 50%;
+  border: 1px solid rgba(27, 107, 67, 0.25);
+  background: #fdfcf6;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .board .cell.drawn {
-  background: var(--color-primary);
-  color: white;
+  background: radial-gradient(circle at 35% 30%, var(--color-primary) 0%, var(--color-primary-dark) 75%);
+  border-color: var(--color-accent);
+  color: var(--color-gold-light);
+  box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.5);
 }
 
 .my-cards {
@@ -189,9 +260,10 @@ select {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   gap: 2px;
-  background: #cbd5e0;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-red));
   padding: 4px;
-  border-radius: 6px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 .tombola-card .cell {
   aspect-ratio: 1;
@@ -205,7 +277,7 @@ select {
 }
 .tombola-card .cell.empty { background: transparent; }
 .tombola-card .cell.marked {
-  background: var(--color-accent);
+  background: linear-gradient(135deg, var(--color-accent), #b8860b);
   color: white;
 }
 
@@ -221,10 +293,11 @@ select {
   pointer-events: none;
 }
 .win-toast {
-  background: var(--color-accent);
+  background: linear-gradient(135deg, var(--color-red), var(--color-red-dark));
   color: white;
+  border: 1px solid var(--color-accent);
   padding: 0.6rem 1rem;
-  border-radius: 6px;
+  border-radius: 10px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   text-align: center;
   font-weight: 700;
@@ -260,7 +333,8 @@ select {
 .tombola-celebration-text {
   position: relative;
   color: white;
-  font-size: 2.5rem;
+  font-family: var(--font-display);
+  font-size: 3rem;
   font-weight: 900;
   text-align: center;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
@@ -280,6 +354,6 @@ select {
 }
 
 @media (max-width: 480px) {
-  .current-number { font-size: 3rem; }
+  .current-number { width: 4.5rem; height: 4.5rem; line-height: 4.5rem; font-size: 2rem; }
   .board { grid-template-columns: repeat(6, 1fr); }
 }
