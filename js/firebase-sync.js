@@ -72,7 +72,16 @@ function cardsForPlayer(playerId, numCards) {
   const cards = window.TombolaGameLogic.generateCards(numCards);
   const result = {};
   cards.forEach((card, idx) => {
-    result[`${playerId}-${idx}`] = { playerId, grid: card.grid, numbers: card.numbers };
+    // Non salvare mai `grid` così com'è: Firebase Realtime Database non conserva in
+    // modo affidabile array con celle `null` (vengono eliminate silenziosamente,
+    // "ricompattando" gli indici dei numeri). Si salva `positions` (array denso,
+    // senza buchi) e si ricostruisce la griglia solo lato client per la
+    // visualizzazione, tramite `TombolaGameLogic.positionsToGrid`.
+    result[`${playerId}-${idx}`] = {
+      playerId,
+      positions: window.TombolaGameLogic.gridToPositions(card.grid),
+      numbers: card.numbers,
+    };
   });
   return result;
 }

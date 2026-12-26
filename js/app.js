@@ -31,6 +31,7 @@ const State = {
   autoDrawHandle: null,
   voiceEnabled: false,
   lastDrawnCount: 0,
+  boardMinimized: localStorage.getItem('tombola:boardMinimized') === '1',
 };
 
 function showView(name) {
@@ -375,6 +376,7 @@ function renderGame(game) {
   drawBtn.disabled = drawnNumbers.length >= 90;
   drawBtn.textContent = drawnNumbers.length >= 90 ? 'Tutti i numeri estratti' : 'Estrai numero';
 
+  applyBoardMinimized();
   renderBoard(drawnSet);
   renderMyCards(game, drawnSet);
   handleNewDraw(game, drawnNumbers);
@@ -400,6 +402,14 @@ function renderBoard(drawnSet) {
   });
 }
 
+// Ricostruisce la griglia 3x9 (con null nelle celle vuote) di una cartella salvata,
+// usando `positions` (formato attuale, sicuro per Firebase) con fallback su `grid`
+// (formato legacy, per partite create prima di questo fix).
+function cardGrid(card) {
+  if (card.positions) return window.TombolaGameLogic.positionsToGrid(card.positions);
+  return card.grid || [];
+}
+
 function renderMyCards(game, drawnSet) {
   const container = qs('#my-cards');
   const myCards = Object.entries(game.cards || {}).filter(([, c]) => c.playerId === State.playerId);
@@ -408,7 +418,8 @@ function renderMyCards(game, drawnSet) {
   myCards.forEach(([, card]) => {
     const cardEl = document.createElement('div');
     cardEl.className = 'tombola-card';
-    card.grid.forEach((row) => {
+    const grid = cardGrid(card);
+    grid.forEach((row) => {
       row.forEach((value) => {
         const cell = document.createElement('div');
         if (value === null) {
@@ -476,7 +487,10 @@ function checkOwnCardsForClaims(game) {
       cinquina: false,
       tombola: false,
     };
-    const evaluation = window.TombolaGameLogic.evaluateCard(card, drawnSet);
+    const evaluation = window.TombolaGameLogic.evaluateCard(
+      { grid: cardGrid(card), numbers: card.numbers },
+      drawnSet
+    );
     const { newOnes, currentFlags } = window.TombolaGameLogic.detectNewAchievements(previous, evaluation);
     State.achievedByCard[cardId] = currentFlags;
     newOnes.forEach((category) => {
@@ -504,7 +518,20 @@ function stopAutoDraw() {
   }
 }
 
+function applyBoardMinimized() {
+  const board = qs('#board');
+  const btn = qs('#btn-toggle-board');
+  board.hidden = State.boardMinimized;
+  btn.textContent = State.boardMinimized ? 'Mostra tabellone' : 'Nascondi tabellone';
+}
+
 function initGame() {
+  qs('#btn-toggle-board').addEventListener('click', () => {
+    State.boardMinimized = !State.boardMinimized;
+    localStorage.setItem('tombola:boardMinimized', State.boardMinimized ? '1' : '0');
+    applyBoardMinimized();
+  });
+
   qs('#btn-draw-number').addEventListener('click', async () => {
     await State.backend.drawNumber(State.gameId);
   });

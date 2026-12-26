@@ -113,7 +113,14 @@
     const cards = root.TombolaGameLogic.generateCards(numCards);
     cards.forEach((card, idx) => {
       const cardId = `${playerId}-${idx}`;
-      game.cards[cardId] = { playerId, grid: card.grid, numbers: card.numbers };
+      // Non salvare mai `grid` così com'è: contiene celle `null` che Firebase non
+      // conserva in modo affidabile. Si salva invece `positions` (array denso, senza
+      // buchi) e si ricostruisce la griglia solo lato client per la visualizzazione.
+      game.cards[cardId] = {
+        playerId,
+        positions: root.TombolaGameLogic.gridToPositions(card.grid),
+        numbers: card.numbers,
+      };
     });
   }
 

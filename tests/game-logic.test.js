@@ -13,6 +13,8 @@ const {
   isValidCard,
   evaluateCard,
   detectNewAchievements,
+  gridToPositions,
+  positionsToGrid,
   COLUMN_RANGES,
 } = require('../js/game-logic.js');
 
@@ -33,6 +35,22 @@ test('generateCard rispetta i range di colonna standard', () => {
         assert.ok(v >= min && v <= max, `numero ${v} fuori range colonna ${c} (${min}-${max})`);
       }
     }
+  }
+});
+
+test('gridToPositions/positionsToGrid: round-trip senza perdita di dati (anti-pattern Firebase)', () => {
+  // Il salvataggio su Firebase Realtime Database non conserva in modo affidabile
+  // array con celle `null`: per questo le cartelle si salvano come `positions`
+  // (array denso, senza buchi) invece di `grid`. Questo test verifica che la
+  // conversione avanti/indietro ricostruisca esattamente la griglia originale.
+  for (let i = 0; i < 50; i++) {
+    const card = generateCard();
+    const positions = gridToPositions(card.grid);
+    // Nessun buco: una posizione per ciascuno dei 15 numeri, nessun valore null.
+    assert.equal(positions.length, 15);
+    assert.ok(positions.every((p) => p.v !== null && Number.isInteger(p.r) && Number.isInteger(p.c)));
+    const rebuilt = positionsToGrid(positions);
+    assert.deepEqual(rebuilt, card.grid, `griglia ricostruita diversa dall'originale al tentativo ${i}`);
   }
 });
 

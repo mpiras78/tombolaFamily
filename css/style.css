@@ -132,6 +132,22 @@ select {
 .current-number-card {
   text-align: center;
 }
+.voice-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #666);
+  margin: 0.5rem auto 0;
+  max-width: 28rem;
+}
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.card-header-row h3 {
+  margin: 0;
+}
 .current-number {
   font-size: 4rem;
   font-weight: 800;

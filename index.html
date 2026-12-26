@@ -129,6 +129,7 @@
     <div class="card current-number-card">
       <div id="current-number" class="current-number">—</div>
       <button id="btn-toggle-voice" class="btn btn-small">🔊 Voce: off</button>
+      <p class="voice-hint">Di default solo il dispositivo del master annuncia i numeri a voce (per evitare che parlino tutti i telefoni insieme): premi qui per attivarla anche su questo dispositivo.</p>
     </div>
 
     <div class="card master-only" id="master-controls" hidden>
@@ -146,7 +147,10 @@
     <div id="win-toasts" class="win-toasts"></div>
 
     <div class="card">
-      <h3>Tabellone</h3>
+      <div class="card-header-row">
+        <h3>Tabellone</h3>
+        <button id="btn-toggle-board" class="btn btn-small">Nascondi tabellone</button>
+      </div>
       <div id="board" class="board"></div>
     </div>
 

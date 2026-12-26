@@ -115,6 +115,35 @@
     return cards;
   }
 
+  /**
+   * Converte una griglia 3x9 (con `null` nelle celle vuote) in un array denso di
+   * posizioni `{r, c, v}` — una per ogni numero presente, senza buchi/null.
+   * Usato per il salvataggio: Firebase Realtime Database non conserva in modo
+   * affidabile array con `null`/celle vuote (vengono eliminati silenziosamente,
+   * "ricompattando" gli indici), quindi non si deve mai scrivere `grid` così com'è.
+   */
+  function gridToPositions(grid) {
+    const positions = [];
+    for (let r = 0; r < grid.length; r++) {
+      for (let c = 0; c < grid[r].length; c++) {
+        const v = grid[r][c];
+        if (v !== null) positions.push({ r, c, v });
+      }
+    }
+    return positions;
+  }
+
+  /** Operazione inversa di `gridToPositions`: ricostruisce la griglia 3x9 con `null`
+   * nelle celle vuote, da usare solo lato client per la visualizzazione (mai per il
+   * salvataggio remoto). */
+  function positionsToGrid(positions) {
+    const grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(null));
+    (positions || []).forEach(({ r, c, v }) => {
+      grid[r][c] = v;
+    });
+    return grid;
+  }
+
   /** Valida che una cartella rispetti le regole standard (usata nei test). */
   function isValidCard(card) {
     const { grid, numbers } = card;
@@ -223,6 +252,8 @@
     WIN_CATEGORIES,
     generateCard,
     generateCards,
+    gridToPositions,
+    positionsToGrid,
     isValidCard,
     evaluateCard,
     detectNewAchievements,
