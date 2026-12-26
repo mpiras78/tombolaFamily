@@ -153,6 +153,12 @@ select {
   font-weight: 800;
   color: var(--color-primary);
 }
+.current-number-phrase {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--color-text-muted, #666);
+  margin: 0.25rem 0 0.5rem;
+}
 
 .board {
   display: grid;

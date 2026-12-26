@@ -89,6 +89,15 @@
     return { phrase, joke };
   }
 
+  /**
+   * Restituisce la frase testuale associata a un numero (stessa logica usata per
+   * la voce) senza pronunciarla: utile per mostrarla a schermo (es. solo al master).
+   */
+  async function getPhrase(number, tombolaType, basePath) {
+    await loadData(basePath);
+    return phraseForNumber(number, tombolaType);
+  }
+
   function announceWin(category, username) {
     const labels = {
       ambo: 'Ambo',
@@ -113,6 +122,7 @@
     loadData,
     announceNumber,
     announceWin,
+    getPhrase,
     speak,
     isSupported,
   };

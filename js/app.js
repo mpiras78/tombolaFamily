@@ -32,6 +32,7 @@ const State = {
   voiceEnabled: false,
   lastDrawnCount: 0,
   boardMinimized: localStorage.getItem('tombola:boardMinimized') === '1',
+  lastPhraseNumber: null,
 };
 
 function showView(name) {
@@ -190,6 +191,7 @@ function attachGameSubscription() {
   State.achievedByCard = {};
   State.previousWins = {};
   State.lastDrawnCount = 0;
+  State.lastPhraseNumber = null;
   // Di default solo il master annuncia ad alta voce (un solo "banditore" per tutti);
   // gli altri giocatori possono attivarla manualmente dal pulsante nella schermata di gioco.
   State.voiceEnabled = State.isMaster;
@@ -370,6 +372,7 @@ function renderGame(game) {
 
   qs('#current-number').textContent = currentNumber || '—';
   qs('#btn-toggle-voice').textContent = `🔊 Voce: ${State.voiceEnabled ? 'on' : 'off'}`;
+  updateCurrentNumberPhrase(game, currentNumber);
 
   qs('#master-controls').hidden = !State.isMaster;
   const drawBtn = qs('#btn-draw-number');
@@ -383,6 +386,23 @@ function renderGame(game) {
   handleWinDiff(game);
 
   State.lastDrawnCount = drawnNumbers.length;
+}
+
+// Mostra, solo al master, la frase associata al numero estratto (es. "47! Il morto
+// che parla"): la stessa frase usata dalla voce, ma scritta a schermo anche se la
+// voce è disattivata su quel dispositivo.
+function updateCurrentNumberPhrase(game, currentNumber) {
+  const el = qs('#current-number-phrase');
+  if (!State.isMaster || !currentNumber || !window.TombolaVoice) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  if (State.lastPhraseNumber === currentNumber) return;
+  State.lastPhraseNumber = currentNumber;
+  window.TombolaVoice.getPhrase(currentNumber, game.config.tombolaType, 'data').then((phrase) => {
+    if (State.lastPhraseNumber === currentNumber) el.textContent = phrase;
+  });
 }
 
 function renderBoard(drawnSet) {
@@ -597,6 +617,7 @@ function initFinished() {
       achievedByCard: {},
       previousWins: {},
       lastDrawnCount: 0,
+      lastPhraseNumber: null,
     });
     showView('home');
   });
